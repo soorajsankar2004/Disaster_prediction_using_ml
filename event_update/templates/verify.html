@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locate-X - Login</title>
+    <style>
+        body {
+            background: linear-gradient(to right, #8ed19b, #6aa84f); /* Lighter gradient */
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.5);
+            width: 350px;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .login-logo {
+            color: #2e7d32;
+            margin-bottom: 20px;
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input.form-control {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background-color: #f2f2f2;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .btn-primary {
+            background-color: #4caf50;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #388e3c;
+        }
+
+        p {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="login-logo">Verify Page</h1>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p style="color: #2e7d32;"><strong>{{ message }}</strong></p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form name="loginForm" action="/verify" method="post">
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="User Name" name="username" value="{{ request.form.username }}">
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="otp" name="random_nos" value="{{ request.form.random_nos }}">
+            </div>
+            <input class="btn btn-primary" type="submit" value="Verify">
+        </form>
+        {% if error %}
+            <p class="error" style="color: red;"><strong>Error:</strong> {{ error }}</p>
+        {% endif %}
+        {% if error1 %}
+            <p class="error" style="color: green;"><strong>Success:</strong> {{ error1 }}</p>
+            <p><a href="/">Login here</a></p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

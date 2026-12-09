@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+        #container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #header {
+            background-color: #0084ff;
+            color: #fff;
+            padding: 20px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        #chat-box {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        #input-box {
+            display: flex;
+            padding: 20px;
+            background-color: #f6f7f9;
+        }
+        #messageInput {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            margin-right: 10px;
+        }
+        #sendButton {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            background-color: #0084ff;
+            color: #fff;
+            cursor: pointer;
+            outline: none;
+        }
+        .message-container {
+            margin-bottom: 10px;
+        }
+        .message {
+            padding: 10px;
+            border-radius: 20px;
+            max-width: 70%;
+        }
+        .sent-message {
+            background-color: #0084ff;
+            color: #fff;
+            align-self: flex-end;
+        }
+        .received-message {
+            background-color: #f6f7f9;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="header">
+            <h1>Welcome, <span id="username"></span>!</h1>
+        </div>
+        <div id="chat-box">
+            <h2>Available Users:</h2>
+            <select id="userDropdown" onchange="startChat(this.value)">
+                <option value="" selected disabled>Select a user</option>
+                <!-- Display available users here -->
+            </select>
+            <h2>Chatting with <span id="otherUser"></span></h2>
+            <div id="messages">
+                <!-- Display chat messages here -->
+            </div>
+        </div>
+        <div id="input-box">
+            <input type="text" id="messageInput" />
+            <button id="sendButton">Send</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.3.1/socket.io.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+
+    <script>
+        const socket = io();
+        let currentOtherUser = '';
+        let currentUsername = '';
+
+        socket.on('message', function(data) {
+            if (currentOtherUser && data.sender_username === currentOtherUser && data.receiver_username === currentUsername) {
+                displayMessage({ sender: data.sender || data.sender_username, content: data.content });
+            }
+        });
+
+        $(document).ready(function() {
+            // Get username from backend and display it
+            $.get('/username', function(data) {
+                currentUsername = data.username;
+                $('#username').text(data.username);
+            });
+
+            // Fetch available users from backend
+            $.get('/available_users', function(data) {
+                const userDropdown = $('#userDropdown');
+                data.forEach(function(user) {
+                    userDropdown.append('<option value="' + user + '">' + user + '</option>');
+                });
+            });
+        });
+
+        function startChat(otherUser) {
+            currentOtherUser = otherUser;
+            $('#otherUser').text(otherUser);
+            $('#messages').empty();
+
+            // Fetch previous messages with the selected user
+            $.get('/chats/' + encodeURIComponent(otherUser), function(data) {
+                data.chats.forEach(function(chat) {
+                    displayMessage(chat);
+                });
+            });
+        }
+
+        function sendMessage() {
+            const message = $('#messageInput').val().trim();
+            const receiverUsername = $('#otherUser').text().trim();
+            if (!receiverUsername || !message) {
+                return;
+            }
+            socket.emit('message', { content: message, receiver_username: receiverUsername });
+
+            // Append the sent message to the chat interface immediately
+            displayMessage({ sender: 'You', content: message }, 'sent-message');
+
+            // Clear the input field after sending the message
+            $('#messageInput').val('');
+        }
+
+        function displayMessage(message, messageType = 'received-message') {
+            $('#messages').append('<div class="message-container"><div class="message ' + messageType + '"><strong>' + message.sender + ':</strong> ' + message.content + '</div></div>');
+        }
+
+        $('#sendButton').click(sendMessage);
+        $('#messageInput').keypress(function(e) {
+            if (e.which == 13) { // Enter key pressed
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

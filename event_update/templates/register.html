@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Locate-X - Reg</title>
+    <style>
+        body {
+            background: linear-gradient(to right, #8ed19b, #6aa84f); /* Lighter gradient */
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.8); /* Lighter background color */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.5);
+            width: 350px;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 32px;
+            color: #2e7d32; /* Darker green for logo */
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input.form-control {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: #f2f2f2;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        select.form-control {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background-color: #f2f2f2;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .btn-default {
+            background-color: #4caf50; /* Green button */
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-default:hover {
+            background-color: #388e3c; /* Darker green on hover */
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="login-logo">
+            <b>Register Here</b>
+        </div>
+        <form action="/register" method="post">
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="Username" name="username" value="{{ request.form.username }}">
+            </div>
+            <div class="form-group">
+                <input type="password" class="form-control" placeholder="Password" name="userpassword" value="{{ request.form.userpassword }}">
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="User Email" name="usermailid" value="{{ request.form.usermailid }}">
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" placeholder="User Phone Number" name="userphoneno" value="{{ request.form.userphoneno }}">
+            </div>
+            <div class="form-group">
+                <select class="form-control" name="userlocation">
+                    <option value="">Select District</option>
+                    <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                    <option value="Kollam">Kollam</option>
+                    <option value="Pathanamthitta">Pathanamthitta</option>
+                    <option value="Alappuzha">Alappuzha</option>
+                    <option value="Kottayam">Kottayam</option>
+                    <option value="Idukki">Idukki</option>
+                    <option value="Ernakulam">Ernakulam</option>
+                    <option value="Thrissur">Thrissur</option>
+                    <option value="Palakkad">Palakkad</option>
+                    <option value="Malappuram">Malappuram</option>
+                    <option value="Kozhikode">Kozhikode</option>
+                    <option value="Wayanad">Wayanad</option>
+                    <option value="Kannur">Kannur</option>
+                    <option value="Kasaragod">Kasaragod</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input class="btn btn-default" type="submit" value="Register">
+            </div>
+        </form>
+        {% if error %}
+        <p class="error"><strong>Error:</strong> {{ error }}</p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

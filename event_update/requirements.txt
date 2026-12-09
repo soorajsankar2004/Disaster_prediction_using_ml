@@ -1,0 +1,13 @@
+flask
+flask-login
+flask-socketio
+simple-websocket
+mongoengine
+pymongo
+scikit-learn==1.9.1
+numpy
+pandas
+joblib
+pillow
+twilio
+requests

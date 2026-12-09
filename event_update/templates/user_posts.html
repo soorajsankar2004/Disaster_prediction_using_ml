@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Posts</title>
+    
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+    <style>
+        body {
+            background-color: #f0f2f5; /* Facebook background color */
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #3b5998; /* Facebook navbar color */
+            padding: 10px;
+        }
+
+        .navbar-brand {
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .container {
+            margin-top: 20px;
+        }
+
+        .post {
+            background-color: #fff; /* Facebook post background color */
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+        }
+
+        .post h3 {
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .post img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 10px;
+            max-height: 300px;
+        }
+
+        .post p {
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .btn-danger, .btn-primary {
+            border-radius: 5px;
+            margin-right: 5px;
+        }
+
+        .btn-primary {
+            background-color: #3b5998; /* Facebook navbar color */
+            border-color: #3b5998; /* Facebook navbar color */
+        }
+
+        .btn-primary:hover {
+            background-color: #4267b2; /* Facebook navbar hover color */
+            border-color: #4267b2; /* Facebook navbar hover color */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar navbar-expand-lg navbar-dark" style="background-color: #3b5998;">
+    <a class="navbar-brand mr-auto" href="/index" style="color: #fff;">Home</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="/add_post" style="color: #fff;">Add Post</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/chat" style="color: #fff;">Chat</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" href="/profile/{{user.id}}" style="color: #fff;">{{user.username}}</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/logout" style="color: #fff;">Logout</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+
+<div class="container">
+    <!-- Loop through posts and display them -->
+    {% for post in posts %}
+    <div class="post">
+        <h3>{{ post.title }}</h3>
+        {% if post.image_url %}
+        <img src="{{ url_for('static', filename='images/'+post.image_url) }}" alt="Post Image">
+        {% endif %}
+        <p>{{ post.content }}</p>
+        <p>{{ post.location }}</p>
+        <div class="btn-group" role="group">
+            <!-- Call editPost function with post ID -->
+            <button class="btn btn-danger" onclick="deletePost('{{ post.id }}')">Delete</button>
+            <button class="btn btn-primary" onclick="editPost('{{ post.id }}')">Edit</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Edit Post Modal -->
+<div class="modal fade" id="editPostModal" tabindex="-1" role="dialog" aria-labelledby="editPostModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPostModalLabel">Edit Post</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Form for editing post -->
+                <form id="editPostForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="editTitle">Title:</label>
+                        <input type="text" class="form-control" id="editTitle" name="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editContent">Content:</label>
+                        <textarea class="form-control" id="editContent" name="editContent" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editImage">Upload Image:</label>
+                        <input type="file" class="form-control-file" id="editImage" name="editImage">
+                    </div>
+                    <div class="form-group">
+                        <label for="editEventLocation">Event Location:</label>
+                        <input type="text" class="form-control" id="editEventLocation" name="editEventLocation">
+                    </div>
+                    <input type="hidden" id="editPostId" name="editPostId">
+                    <!-- Button to save changes -->
+                    <button type="button" class="btn btn-primary" onclick="saveEditedPost()">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Function to fetch post details for editing
+    function editPost(postId) {
+        $.ajax({
+            url: '/get_post_details/' + postId,
+            method: 'GET',
+            success: function (data) {
+                if (data) {
+                    $('#editTitle').val(data.title || '');
+                    $('#editContent').val(data.content || '');
+                    $('#editImageUrl').val(data.image_url || '');
+                    $('#editEventLocation').val(data.location || '');
+                    $('#editPostId').val(data.id || '');
+                    $('#editPostModal').modal('show');
+                } else {
+                    console.error('Error: No data received from the server');
+                }
+            },
+            error: function (error) {
+                console.error('Error fetching post details:', error);
+            }
+        });
+    }
+
+    // Function to save edited post
+    function saveEditedPost() {
+        var formData = new FormData($('#editPostForm')[0]);
+
+        $.ajax({
+            url: '/save_edited_post',
+            method: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function () {
+                // Close any existing modal backdrop
+                $('.modal-backdrop').remove();
+                // Close the modal window
+                $('#editPostModal').modal('hide');
+                // Refresh the posts table on the /user_posts page
+                refreshPostsTable();
+            },
+            error: function (error) {
+                console.error('Error saving edited post:', error);
+            }
+        });
+    }
+
+    // Function to delete a post
+    function deletePost(postId) {
+        $.ajax({
+            url: '/delete_post/' + postId,
+            method: 'DELETE',
+            success: function () {
+                // Refresh the posts table on the /user_posts page
+                refreshPostsTable();
+            },
+            error: function (error) {
+                console.error('Error deleting post:', error);
+            }
+        });
+    }
+
+    // Function to refresh posts table
+    function refreshPostsTable() {
+        // Fetch the updated post data and replace only the post content
+        $.ajax({
+            url: '/user_posts',  // Adjust the route based on your backend implementation
+            method: 'GET',
+            success: function (data) {
+                // Replace only the post content inside the container
+                $('.container').html($(data).find('.container').html());
+            },
+            error: function (error) {
+                console.error('Error fetching updated posts:', error);
+            }
+        });
+    }
+</script>
+</body>
+</html>
